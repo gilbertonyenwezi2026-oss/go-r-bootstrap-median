@@ -1,0 +1,3 @@
+2026/05/19 03:41:13 Distribution=Normal n=10000 B=1000 SE_Median=0.127321 Runtime=0.715943 MemoryMB=78.2391
+2026/05/19 03:41:13 Distribution=Positive Skew n=10000 B=1000 SE_Median=0.293111 Runtime=0.651860 MemoryMB=78.2164
+2026/05/19 03:41:14 Distribution=Negative Skew n=10000 B=1000 SE_Median=0.355764 Runtime=0.649379 MemoryMB=78.2161

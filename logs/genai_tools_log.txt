@@ -1,0 +1,341 @@
+GenAI Tools Log
+Project: Go vs. R Bootstrap Median Standard Error
+Course: MSDS 431 - Go Assisted Programming
+Repository: go-r-bootstrap-median
+Prepared for: Assignment on evaluating Go for modern applied statistics
+
+Date prepared: 2026-05-19
+
+1. Purpose of GenAI Use
+
+Generative AI was used as a programming, documentation, debugging, and explanation assistant for this project. The goal was not to replace the student’s work, but to help interpret the assignment requirements, organize the repository, draft starter code, debug command-line issues, explain test and benchmark outputs, and prepare polished documentation for GitHub submission.
+
+The project evaluated whether Go can supplement or replace R for a computer-intensive statistical method. The selected method was bootstrap sampling for estimating the standard error of the median across three distribution shapes: symmetric normal data, positively skewed data, and negatively skewed data.
+
+2. Assignment Interpretation
+
+ChatGPT helped interpret the management problem and assignment requirements. The assignment asked for a comparison between R and Go for a computer-intensive statistical method that has been implemented in R. It also required the project to identify relevant R packages from CRAN, demonstrate the method in R, implement the method in Go, and compare the two implementations using runtime and memory metrics.
+
+ChatGPT recommended selecting bootstrapping and simulation-based inference because the assignment prompt itself provided bootstrap sampling as an example and included a starter R script for estimating the standard error of the median. This recommendation aligned with the assignment’s emphasis on simulation, repeated resampling, statistical computing, and cloud-computing cost comparisons.
+
+3. Statistical Method Selection
+
+Selected method:
+Bootstrap estimation of the standard error of the median.
+
+Reason for selection:
+The bootstrap is a distribution-free resampling method that can estimate uncertainty for statistics such as the median. Unlike the mean, the median does not always have a simple closed-form standard error, especially under skewed or non-normal distributions. Bootstrap sampling is therefore appropriate for comparing R and Go because it involves repeated computation, random sampling, and performance-sensitive loops.
+
+4. R Package and CRAN Research Support
+
+ChatGPT helped identify R resources relevant to the selected method, including:
+
+- CRAN: https://cran.r-project.org/
+- boot package: https://cran.r-project.org/web/packages/boot/index.html
+- bootstrap package: https://cran.r-project.org/web/packages/bootstrap/index.html
+
+The project used a direct base R implementation with sample(..., replace = TRUE) to perform bootstrap sampling. The CRAN packages were included in the README as evidence that bootstrap methods are mature and well-supported in R.
+
+5. Repository Planning
+
+ChatGPT helped design a GitHub-ready repository structure. The recommended structure included separate folders for data, R code, Go code, results, and logs.
+
+Recommended repository structure:
+
+go-r-bootstrap-median/
+├── README.md
+├── go.mod
+├── data/
+│   ├── normal_data.csv
+│   ├── positive_skew_data.csv
+│   └── negative_skew_data.csv
+├── r/
+│   ├── generate_data.R
+│   ├── run_bootstrap_median.R
+│   └── r_results.csv
+├── go/
+│   ├── main.go
+│   ├── bootstrap.go
+│   ├── bootstrap_test.go
+│   └── benchmark_test.go
+├── results/
+│   ├── go_results.csv
+│   ├── performance_summary.csv
+│   └── comparison_table.md
+└── logs/
+    ├── go_run.log
+    └── genai_tools_log.txt
+
+This structure was intended to make the repository easier to grade by separating inputs, source code, results, and documentation.
+
+6. R Implementation Assistance
+
+ChatGPT helped outline the R implementation for bootstrap estimation of the median standard error. The R approach used repeated resampling with replacement and computed the median of each bootstrap sample.
+
+The R function design was:
+
+- Read input data from CSV.
+- Use sample(x, size = n, replace = TRUE) to create bootstrap samples.
+- Compute median for each bootstrap sample.
+- Store the bootstrap medians.
+- Estimate the standard error using sd(medians).
+- Report runtime using proc.time().
+- Save results to r/r_results.csv.
+
+The student ran the R script successfully and produced the following baseline output:
+
+distribution      n     bootstrap_samples     se_median     runtime_seconds
+Normal            10000 1000                  0.1217086     0.83
+Positive Skew     10000 1000                  0.2951382     0.82
+Negative Skew     10000 1000                  0.3421930     0.81
+
+ChatGPT explained that small differences between repeated R runs are expected unless the random seed is fixed before the bootstrap loop.
+
+7. Go Implementation Assistance
+
+ChatGPT helped outline the Go implementation. The Go implementation was designed to read the same CSV data used by R, compute bootstrap samples with replacement, calculate the median for each sample, and estimate the standard error of the bootstrap medians.
+
+Core Go functions discussed included:
+
+- ReadCSVValues(filePath string) ([]float64, error)
+- Median(values []float64) float64
+- StandardDeviation(values []float64) float64
+- BootstrapMedianSE(values []float64, bootstrapSamples int, seed int64) float64
+- WriteResults(filePath string, results []Result) error
+
+The Go program also included runtime measurement, memory measurement using runtime.MemStats, and logging to logs/go_run.log.
+
+8. Go Testing Assistance
+
+When the student first ran:
+
+go test ./go
+
+the output was:
+
+?       go-r-bootstrap-median/go        [no test files]
+
+ChatGPT explained that this meant Go found the package but did not find any files ending in _test.go. ChatGPT then provided starter unit tests for the following cases:
+
+- TestMedianOddLength
+- TestMedianEvenLength
+- TestStandardDeviationPositive
+- TestBootstrapMedianSEReturnsPositiveValue
+- TestBootstrapReproducibility
+
+After adding the test file, the student reran:
+
+go test ./go
+
+The successful output was:
+
+ok      go-r-bootstrap-median/go        1.827s
+
+ChatGPT explained that this satisfied the Go testing portion of the assignment.
+
+9. Go Benchmarking Assistance
+
+ChatGPT helped create and run a Go benchmark using:
+
+go test ./go -bench=. -benchmem
+
+The benchmark output was:
+
+goos: windows
+goarch: amd64
+pkg: go-r-bootstrap-median/go
+cpu: Intel(R) Core(TM) Ultra 7 256V
+BenchmarkBootstrapMedianSE-8           2         655141500 ns/op        82061796 B/op       1008 allocs/op
+PASS
+ok      go-r-bootstrap-median/go        2.687s
+
+ChatGPT helped interpret the benchmark:
+
+- 655,141,500 ns/op is approximately 0.655 seconds per operation.
+- 82,061,796 B/op is approximately 82.06 MB per operation.
+- 1008 allocs/op means about 1,008 allocations per benchmark operation.
+
+ChatGPT also explained how this benchmark could be compared with the R runtime baseline.
+
+10. Go Profiling Assistance
+
+ChatGPT guided the student through CPU and memory profiling using:
+
+go test ./go -bench=. -benchmem -cpuprofile cpu.out -memprofile mem.out
+
+The profiling benchmark output was:
+
+goos: windows
+goarch: amd64
+pkg: go-r-bootstrap-median/go
+cpu: Intel(R) Core(TM) Ultra 7 256V
+BenchmarkBootstrapMedianSE-8           2         731066100 ns/op        82059248 B/op       1005 allocs/op
+PASS
+ok      go-r-bootstrap-median/go        4.725s
+
+ChatGPT explained:
+
+- 731,066,100 ns/op is approximately 0.731 seconds per operation.
+- 82,059,248 B/op is approximately 82.06 MB per operation.
+- 1005 allocs/op means approximately 1,005 allocations per operation.
+- The profiling run was slower than the benchmark-only run because profiling adds measurement overhead.
+
+ChatGPT recommended inspecting the profiles using:
+
+go tool pprof cpu.out
+top
+quit
+
+and:
+
+go tool pprof mem.out
+top
+quit
+
+ChatGPT also explained that the CPU profile would likely show sorting as a major cost because each bootstrap sample must be sorted to compute the median.
+
+11. Windows Executable Debugging
+
+The student built a Windows executable and attempted to run:
+
+./bootstrap_median.exe
+
+Git Bash returned:
+
+bash: ./bootstrap_median.exe: Permission denied
+
+ChatGPT suggested several fixes, including running the executable with winpty, using PowerShell, rebuilding the executable, or moving the repository out of OneDrive if Windows security or OneDrive was blocking the executable.
+
+The student then ran:
+
+winpty ./bootstrap_median.exe
+
+The program completed successfully:
+
+Go bootstrap median analysis completed successfully.
+
+ChatGPT recommended documenting this in the README because the assignment requires instructions for building and running an executable application.
+
+12. Go Application Results
+
+After running the Go executable, the student displayed:
+
+cat results/go_results.csv
+
+The output was:
+
+distribution,n,bootstrap_samples,se_median,runtime_seconds,memory_mb
+Normal,10000,1000,0.127321,0.715943,78.2391
+Positive Skew,10000,1000,0.293111,0.651860,78.2164
+Negative Skew,10000,1000,0.355764,0.649379,78.2161
+
+ChatGPT used these results to prepare the final R vs. Go comparison table.
+
+13. R vs. Go Performance Comparison Assistance
+
+ChatGPT calculated the following comparison:
+
+Distribution | R SE Median | Go SE Median | R Time/sec | Go Time/sec | Go Memory/MB | Go Speedup | Estimated Cloud Savings
+Normal | 0.1217086 | 0.127321 | 0.83 | 0.715943 | 78.2391 | 1.16x | 13.7%
+Positive Skew | 0.2951382 | 0.293111 | 0.82 | 0.651860 | 78.2164 | 1.26x | 20.5%
+Negative Skew | 0.3421930 | 0.355764 | 0.81 | 0.649379 | 78.2161 | 1.25x | 19.8%
+
+Formulas used:
+
+Go speedup = R runtime / Go runtime
+
+Estimated cloud savings percentage =
+((R runtime - Go runtime) / R runtime) × 100
+
+ChatGPT explained that Go was faster in all three distribution cases and that estimated compute-time savings ranged from approximately 13.7% to 20.5%.
+
+14. README Drafting Assistance
+
+ChatGPT generated a detailed README.md file that included:
+
+- Project overview
+- Management problem
+- Selected statistical method
+- R package review
+- Repository structure
+- Data generation
+- R implementation
+- Go implementation
+- Testing
+- Benchmarking
+- Profiling
+- Logging
+- Building and running the executable
+- R vs. Go comparison results
+- Cloud-cost analysis
+- Recommendation to the consultancy
+- GenAI Tools section
+- References in Chicago Manual of Style style
+
+The README emphasized a balanced recommendation: R should remain the main environment for exploratory statistical work and package-based method development, while Go can be useful for stable, repeated, production-scale simulation workloads where runtime and cloud cost matter.
+
+15. Final Recommendation Developed with GenAI Support
+
+The final project recommendation developed with ChatGPT support was:
+
+The consultancy should not fully replace R with Go. R remains better for exploratory statistics, CRAN package discovery, visualization, and rapid model development. However, Go is a strong candidate for productionizing stable and repeated simulation workloads such as bootstrap resampling once the method has already been validated in R. For this specific bootstrap median workload, Go reduced runtime in all tested cases and produced estimated compute-time savings of approximately 13.7% to 20.5%. These savings are meaningful but not large enough to justify a full migration from R to Go. A hybrid workflow is recommended: use R for research and validation, then use Go for selected production-scale workloads.
+
+16. Human Review and Responsibility
+
+All AI-generated recommendations, code suggestions, calculations, README language, and interpretation were reviewed by the student. The student executed the R and Go programs, generated the actual results, ran the tests, ran the benchmarks, ran the executable, and confirmed the final outputs. ChatGPT was used as a support tool, but the project implementation and final submission remain the responsibility of the student.
+
+17. Summary of GenAI Contribution
+
+ChatGPT contributed to this project in the following ways:
+
+- Helped interpret the assignment requirements.
+- Recommended bootstrap estimation of the median standard error as the selected method.
+- Suggested R and Go repository organization.
+- Helped draft R and Go implementation logic.
+- Helped diagnose missing Go test files.
+- Provided Go unit test and benchmark structure.
+- Interpreted benchmark and profiling outputs.
+- Helped troubleshoot Windows executable permission issues.
+- Calculated R vs. Go speedup and estimated cloud savings.
+- Drafted README sections and final recommendation language.
+- Prepared this GenAI Tools log for assignment documentation.
+
+18. Limitations of GenAI Use
+
+ChatGPT did not independently verify the student’s local file system, GitHub repository, or final committed code. It relied on the command outputs provided by the student. The runtime and memory results are specific to the student’s Windows machine and may differ on cloud infrastructure or other hardware. The cloud savings estimate is based on compute-time reduction and assumes the same instance type, no major data-transfer bottlenecks, and similar workload behavior at scale.
+
+19. Reproducibility Notes
+
+Key commands used during the project included:
+
+R baseline:
+
+Rscript r/run_bootstrap_median.R
+
+Go tests:
+
+go test ./go
+
+Go benchmark:
+
+go test ./go -bench=. -benchmem
+
+Go profiling:
+
+go test ./go -bench=. -benchmem -cpuprofile cpu.out -memprofile mem.out
+
+Build executable:
+
+go build -o bootstrap_median.exe ./go
+
+Run executable from Git Bash on Windows:
+
+winpty ./bootstrap_median.exe
+
+Display Go results:
+
+cat results/go_results.csv
+
+20. Closing Statement
+
+Generative AI was used as an assistant to support learning, debugging, documentation, and interpretation. The most valuable contributions were helping translate the assignment rubric into concrete implementation steps, providing a clean structure for testing and benchmarking, and helping explain the performance results in a way that supports the management recommendation to the research consultancy.

@@ -1,0 +1,4 @@
+distribution,n,bootstrap_samples,se_median,runtime_seconds,memory_mb
+Normal,10000,1000,0.127321,0.715943,78.2391
+Positive Skew,10000,1000,0.293111,0.651860,78.2164
+Negative Skew,10000,1000,0.355764,0.649379,78.2161

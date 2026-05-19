@@ -1,0 +1,4 @@
+"distribution","n","bootstrap_samples","se_median","runtime_seconds"
+"Normal",10000,1000,0.125461427175864,0.79
+"Positive Skew",10000,1000,0.301037388522117,0.91
+"Negative Skew",10000,1000,0.357312821425644,0.8
